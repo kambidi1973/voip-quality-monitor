@@ -1,0 +1,69 @@
+version: "3.8"
+
+services:
+  voip-monitor:
+    build: .
+    container_name: voip-quality-monitor
+    ports:
+      - "8000:8000"
+      - "9090:9090"
+    volumes:
+      - ./config:/app/config:ro
+      - voip_data:/app/data
+    environment:
+      - VOIP_MONITOR_CONFIG=/app/config/default.yaml
+      - VOIP_MONITOR_DB_PATH=/app/data/voip_monitor.db
+    restart: unless-stopped
+    networks:
+      - monitoring
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r = httpx.get('http://localhost:8000/health'); r.raise_for_status()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: voip-prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=30d"
+    restart: unless-stopped
+    networks:
+      - monitoring
+    depends_on:
+      voip-monitor:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: voip-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./config/grafana:/etc/grafana/provisioning/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=voip-monitor
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/provisioning/dashboards/voip-dashboard.json
+    restart: unless-stopped
+    networks:
+      - monitoring
+    depends_on:
+      - prometheus
+
+volumes:
+  voip_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  monitoring:
+    driver: bridge

@@ -1,0 +1,136 @@
+# VoIP Quality Monitor - Alert Configuration
+# ============================================
+
+# Global alert settings
+global:
+  # Enable/disable alerting
+  enabled: true
+  # Minimum interval between duplicate alerts (seconds)
+  dedup_window_seconds: 300
+  # Maximum alerts per dedup window per source
+  max_alerts_per_window: 5
+  # Alert history retention in days
+  history_retention_days: 30
+
+# Alert severity levels: critical, major, minor, warning, info
+thresholds:
+  # MOS Score thresholds
+  mos:
+    critical:
+      below: 2.5
+      message: "MOS score critically low - severe voice quality degradation"
+    major:
+      below: 3.0
+      message: "MOS score below acceptable threshold - noticeable quality issues"
+    minor:
+      below: 3.5
+      message: "MOS score degraded - slight quality reduction"
+    warning:
+      below: 4.0
+      message: "MOS score below target - monitor for further degradation"
+
+  # R-Factor thresholds
+  r_factor:
+    critical:
+      below: 50
+      message: "R-Factor critically low - nearly all users dissatisfied"
+    major:
+      below: 60
+      message: "R-Factor below acceptable threshold - many users dissatisfied"
+    minor:
+      below: 70
+      message: "R-Factor degraded - some users dissatisfied"
+
+  # Packet loss thresholds (percentage)
+  packet_loss:
+    critical:
+      above: 5.0
+      message: "Packet loss critically high - call quality severely impacted"
+    major:
+      above: 3.0
+      message: "Packet loss exceeds acceptable threshold"
+    minor:
+      above: 1.0
+      message: "Packet loss detected - potential quality impact"
+    warning:
+      above: 0.5
+      message: "Slight packet loss observed"
+
+  # Jitter thresholds (milliseconds)
+  jitter:
+    critical:
+      above: 100
+      message: "Jitter critically high - voice breakup likely"
+    major:
+      above: 50
+      message: "Jitter exceeds acceptable threshold"
+    minor:
+      above: 30
+      message: "Jitter elevated - jitter buffer may compensate"
+    warning:
+      above: 20
+      message: "Jitter slightly elevated"
+
+  # Round-trip delay thresholds (milliseconds)
+  round_trip_delay:
+    critical:
+      above: 600
+      message: "Round-trip delay critically high - conversation impossible"
+    major:
+      above: 400
+      message: "Round-trip delay excessive - noticeable conversation difficulty"
+    minor:
+      above: 300
+      message: "Round-trip delay elevated"
+
+  # Call setup time thresholds (milliseconds)
+  call_setup_time:
+    major:
+      above: 10000
+      message: "Call setup time excessive"
+    minor:
+      above: 5000
+      message: "Call setup time elevated"
+
+  # ASR (Answer Seizure Ratio) thresholds (percentage)
+  asr:
+    critical:
+      below: 30
+      message: "ASR critically low - major call completion issues"
+    major:
+      below: 50
+      message: "ASR below acceptable threshold"
+    minor:
+      below: 65
+      message: "ASR below target"
+
+  # NER (Network Effectiveness Ratio) thresholds (percentage)
+  ner:
+    critical:
+      below: 85
+      message: "NER critically low - network-level call failures"
+    major:
+      below: 90
+      message: "NER below acceptable threshold"
+    minor:
+      below: 95
+      message: "NER below target"
+
+# Webhook notification endpoints
+webhooks:
+  # - url: "https://hooks.slack.com/services/xxx/yyy/zzz"
+  #   severity_filter: ["critical", "major"]
+  #   headers:
+  #     Content-Type: "application/json"
+  # - url: "https://pagerduty.com/integration/xxx"
+  #   severity_filter: ["critical"]
+  []
+
+# Alert aggregation rules
+aggregation:
+  # Time window for aggregating related alerts (seconds)
+  window_seconds: 60
+  # Minimum number of alerts before aggregation triggers
+  min_count: 3
+  # Group alerts by these fields
+  group_by: ["source_ip", "metric_type"]

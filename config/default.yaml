@@ -1,0 +1,91 @@
+# VoIP Quality Monitor - Default Configuration
+# =============================================
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 2
+  log_level: "info"
+
+database:
+  path: "data/voip_monitor.db"
+  # Retention period in days for time-series data
+  retention_days: 90
+  # Retention period for CDR records
+  cdr_retention_days: 365
+  # Vacuum interval in hours
+  vacuum_interval_hours: 24
+
+quality:
+  # Default codec impairment factors (Ie) per ITU-T G.113
+  codec_defaults:
+    G.711:
+      ie: 0        # Equipment Impairment Factor
+      bpl: 25.1    # Packet Loss Robustness Factor
+      bitrate: 64  # kbps
+    G.729:
+      ie: 11
+      bpl: 19.0
+      bitrate: 8
+    G.722:
+      ie: 0
+      bpl: 25.1
+      bitrate: 64
+    G.726-32:
+      ie: 7
+      bpl: 23.0
+      bitrate: 32
+    Opus:
+      ie: 0
+      bpl: 25.1
+      bitrate: 32
+    AMR-NB:
+      ie: 5
+      bpl: 10.0
+      bitrate: 12.2
+    AMR-WB:
+      ie: 0
+      bpl: 14.0
+      bitrate: 23.85
+    iLBC:
+      ie: 11
+      bpl: 17.0
+      bitrate: 15.2
+
+  # Jitter buffer configuration
+  jitter_buffer:
+    # Default nominal jitter buffer size in ms
+    nominal_size_ms: 60
+    # Maximum adaptive jitter buffer size in ms
+    max_size_ms: 200
+    # Jitter buffer type: fixed or adaptive
+    type: "adaptive"
+
+  # E-model parameters (ITU-T G.107)
+  emodel:
+    # Advantage factor (A) - accounts for user expectations
+    # 0 = conventional wireline, 5 = mobility, 10 = satellite
+    advantage_factor: 0
+    # Default one-way delay in ms (T)
+    default_delay_ms: 100
+
+monitoring:
+  # Prometheus metrics export
+  prometheus:
+    enabled: true
+    port: 9090
+    path: "/metrics"
+
+  # Metric collection interval in seconds
+  collection_interval_seconds: 5
+
+  # WebSocket update interval in seconds
+  websocket_interval_seconds: 2
+
+sip:
+  # SIP dialog timeout in seconds (for incomplete dialogs)
+  dialog_timeout_seconds: 300
+  # Maximum tracked concurrent calls
+  max_concurrent_calls: 10000
+  # Call detail record flush interval in seconds
+  cdr_flush_interval_seconds: 30
